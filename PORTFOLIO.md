@@ -14,7 +14,7 @@ disciplina: Nome da disciplina  # opcional
 capa: /projetos/nome-do-projeto/capa.png  # opcional — imagem enviada junto no PR do portal (public/projetos/)
 repositorio: https://github.com/JacobinaTech/nome-do-repo
 demo: https://...             # opcional — remova se não houver
-status: em-andamento          # em-andamento | concluido | em-producao
+status: em-andamento          # em-andamento | pausado | concluido | em-producao
 ---
 
 ## A solução
