@@ -33,7 +33,7 @@ Como o projeto resolve o problema. Inclua prints ou um GIF em `docs/`.
 | --- | --- |
 | Nome Completo | ex.: Frontend |
 
-**Orientação:** Prof. Nome — curso de Análise e Desenvolvimento de Sistemas da AGES Jacobina.
+**Orientação:** Prof. Nome — curso de Análise e Desenvolvimento de Sistemas da Faculdade AGES | Jacobina.
 **Disciplina / período:** Nome da disciplina — 2026.1
 
 ## Contribuindo
@@ -42,4 +42,4 @@ Veja [CONTRIBUTING.md](CONTRIBUTING.md). Toda mudança entra por Pull Request.
 
 ---
 
-<sub>Projeto da comunidade [Jacobina.Tech](https://jacobina.tech). Para publicar na vitrine, preencha o [PORTFOLIO.md](PORTFOLIO.md).</sub>
+<sub>Projeto da comunidade [ChapadaTECH](https://www.chapadatech.com). Para publicar na vitrine, preencha o [PORTFOLIO.md](PORTFOLIO.md).</sub>

@@ -1,7 +1,7 @@
 ---
-# Ficha do projeto para a vitrine do jacobina.tech.
+# Ficha do projeto para a vitrine da ChapadaTECH.
 # Para publicar: copie este arquivo para content/projetos/<nome-do-projeto>.md no repositório
-# JacobinaTech/web-portal-jacobinatech e abra um PR (branch feat/projeto-<nome>).
+# ChapadaTECH/web-portal-jacobinatech e abra um PR (branch feat/projeto-<nome>).
 # Os campos são validados no build do portal — siga os formatos indicados.
 titulo: Nome do Projeto
 resumo: Uma frase (até 200 caracteres) dizendo o que o projeto faz e para quem.
@@ -12,9 +12,9 @@ orientadores: [Prof. Nome]
 periodo: "2026.1"            # formato AAAA.S
 disciplina: Nome da disciplina  # opcional
 capa: /projetos/nome-do-projeto/capa.png  # opcional — imagem enviada junto no PR do portal (public/projetos/)
-repositorio: https://github.com/JacobinaTech/nome-do-repo
+repositorio: https://github.com/ChapadaTECH/nome-do-repo
 demo: https://...             # opcional — remova se não houver
-status: em-andamento          # em-andamento | concluido | em-producao
+status: em-andamento          # em-andamento | pausado | concluido | em-producao
 ---
 
 ## A solução
