@@ -36,9 +36,27 @@ Na primeira vez, um(a) professor(a) clica em *Approve and run workflows* no PR.
 ## 4. CI e revisão
 
 - **`branch-name`** valida o nome da branch.
-- **`build`** detecta a stack (Node, Java/Maven/Gradle, Flutter, Python ou `scripts/ci.sh`) e roda build e testes.
+- **`build`** detecta a stack (Node, Java/Maven/Gradle, Flutter, Python, Arduino ou `scripts/ci.sh`) e roda build e testes.
 - O merge exige os dois checks verdes **e** a aprovação de alguém do time `professores`.
 - Novo push depois da aprovação? A aprovação é descartada e precisa ser refeita.
+
+## Arduino
+
+O CI compila cada sketch (pasta com arquivo `.ino`) com o `arduino-cli`:
+
+- O arquivo principal tem o nome da pasta: `firmware/firmware.ino`
+- A placa padrão é o **Arduino Uno**. Para outra, crie `sketch.yaml` na pasta do sketch:
+
+  ```yaml
+  default_fqbn: esp32:esp32:esp32   # ex.: arduino:avr:mega, esp8266:esp8266:nodemcuv2
+  ```
+
+- Bibliotecas: crie `libraries.txt` na pasta do sketch, uma por linha, com o nome do Library Manager (versão opcional):
+
+  ```text
+  DHT sensor library
+  ArduinoJson@7.2.0
+  ```
 
 ## Outra stack?
 
