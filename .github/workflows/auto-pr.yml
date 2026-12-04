@@ -1,10 +1,11 @@
 name: Abrir PR automaticamente
 
 # No primeiro push de uma branch feat/…, fix/…, ci/…, doc/… ou teste/…, abre um PR para a main.
-# O PR aberto pelo bot dispara o pull_request, mas o GitHub exige "Approve and run workflows"
-# (um clique de um maintainer) na abertura. Os checks exigidos já rodam no push (ver ci.yml).
+# PR aberto pelo GitHub App da organização (variável CHAPADATECH_APP_ID + secret CHAPADATECH_APP_PRIVATE_KEY):
+# os workflows de pull_request rodam direto. Se o PR for aberto pelo github-actions[bot] (fallback sem o App),
+# o GitHub pede "Approve and run workflows" em TODO push do PR — os checks exigidos já rodam no push (ver ci.yml).
 #
-# Requer: Settings → Actions → General → Workflow permissions →
+# Fallback sem o App requer: Settings → Actions → General → Workflow permissions →
 #         ✅ "Allow GitHub Actions to create and approve pull requests"
 #         (na organização, a mesma opção precisa estar liberada em Organization settings → Actions).
 # A aprovação pelo bot NÃO libera merge: o ruleset exige review de Code Owners (time professores).
@@ -32,9 +33,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Token do GitHub App da organização: o PR sai com o App como autor e os workflows do PR rodam
+      # sem "Approve and run workflows". Sem o App configurado, usa o GITHUB_TOKEN (e o clique volta).
+      - id: app
+        if: ${{ vars.CHAPADATECH_APP_ID != '' }}
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.CHAPADATECH_APP_ID }}
+          private-key: ${{ secrets.CHAPADATECH_APP_PRIVATE_KEY }}
       - name: Abrir PR (se ainda não existir)
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
           BRANCH: ${{ github.ref_name }}
         run: |
           existing=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
