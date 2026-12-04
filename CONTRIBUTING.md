@@ -14,6 +14,16 @@ Toda mudança entra por **Pull Request**, revisado por um(a) professor(a) do tim
 
 Use **minúsculas, números e hífens**. Branches fora do padrão **não abrem PR automático e não podem ser mescladas**.
 
+O jeito mais fácil é usar o script, que cria a branch no padrão a partir da `main` atualizada:
+
+```bash
+./scripts/nova-branch.sh feat "Tela de login"   # → feat/tela-de-login
+```
+
+Na primeira vez, o script também ativa um hook de `pre-push`: se o nome da branch estiver fora do padrão, o push é recusado no seu computador, com a explicação de como renomear. Para ativar o hook sem usar o script: `git config core.hooksPath .githooks`.
+
+Se preferir criar na mão:
+
 ```bash
 git switch -c feat/tela-de-login
 ```
