@@ -6,7 +6,8 @@ name: CI
 #
 # Detecção automática de stack (raiz e subpastas até 3 níveis, ex.: frontend/ e backend/):
 #   package.json → Node | pom.xml → Maven | build.gradle(.kts) → Gradle | pubspec.yaml → Flutter/Dart
-#   pyproject.toml / requirements.txt → Python | scripts/ci.sh → qualquer outra stack (Go, .NET, C…)
+#   pyproject.toml / requirements.txt → Python | *.ino → Arduino (cada pasta de sketch)
+#   scripts/ci.sh → qualquer outra stack (Go, .NET, C…)
 #
 # Por que push E pull_request:
 # - PRs abertos pelo auto-pr.yml (GITHUB_TOKEN) pedem "Approve and run workflows" no pull_request;
@@ -48,6 +49,7 @@ jobs:
       gradle: ${{ steps.scan.outputs.gradle }}
       flutter: ${{ steps.scan.outputs.flutter }}
       python: ${{ steps.scan.outputs.python }}
+      arduino: ${{ steps.scan.outputs.arduino }}
       custom: ${{ steps.scan.outputs.custom }}
     steps:
       - uses: actions/checkout@v4
@@ -64,10 +66,13 @@ jobs:
               "python": {"pyproject.toml", "requirements.txt"},
           }
           found = {k: [] for k in markers}
+          arduino = []  # cada pasta com .ino é um sketch próprio (sem agrupar subpastas)
           for root, dirs, files in os.walk("."):
               depth = 0 if root == "." else root.count(os.sep)
               dirs[:] = [d for d in dirs if d not in skip and not d.startswith(".")] if depth < 3 else []
               path = os.path.normpath(root)
+              if any(f.endswith(".ino") for f in files):
+                  arduino.append(path)
               for stack, names in markers.items():
                   # Só o diretório mais alto de cada stack (monorepos/multi-módulo rodam a partir da raiz deles).
                   if names & set(files) and not any(path == p or path.startswith(p + os.sep) for p in found[stack] if p != "."):
@@ -77,6 +82,8 @@ jobs:
               for stack, dirs_ in found.items():
                   out.write(f"{stack}={json.dumps(dirs_)}\n")
                   print(f"{stack}: {dirs_ or '—'}")
+              out.write(f"arduino={json.dumps(arduino)}\n")
+              print(f"arduino: {arduino or '—'}")
               custom = os.path.isfile("scripts/ci.sh")
               out.write(f"custom={'true' if custom else 'false'}\n")
               print(f"custom (scripts/ci.sh): {custom}")
@@ -199,6 +206,43 @@ jobs:
           if [ -d tests ] || [ -d test ] || ls test_*.py >/dev/null 2>&1; then pip install pytest && pytest
           else echo "Sem testes — pulando."; fi
 
+  # Placa: default_fqbn no sketch.yaml da pasta do sketch (padrão: Arduino Uno). Bibliotecas: libraries.txt, uma por linha.
+  arduino:
+    needs: detect
+    if: ${{ needs.detect.outputs.arduino != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJSON(needs.detect.outputs.arduino) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    env:
+      # Pacotes de placas além dos oficiais da Arduino (ESP32 e ESP8266)
+      ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: >-
+        https://espressif.github.io/arduino-esp32/package_esp32_index.json
+        https://arduino.esp8266.com/stable/package_esp8266com_index.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Compilar sketch
+        run: |
+          pasta=$(basename "$(realpath .)")
+          if [ ! -f "$pasta.ino" ]; then
+            echo "::error::O arquivo principal do sketch deve ter o nome da pasta: ${{ matrix.dir }}/$pasta.ino (regra do Arduino). Coloque cada sketch numa pasta própria, ex.: firmware/firmware.ino"
+            exit 1
+          fi
+          fqbn=$( (grep -E '^default_fqbn:' sketch.yaml 2>/dev/null || true) | head -1 | sed -E 's/^default_fqbn:[[:space:]]*//; s/["'"'"' ]//g')
+          fqbn=${fqbn:-arduino:avr:uno}
+          echo "Placa: $fqbn"
+          arduino-cli core update-index
+          arduino-cli core install "$(echo "$fqbn" | cut -d: -f1,2)"
+          if [ -f libraries.txt ]; then
+            grep -vE '^[[:space:]]*(#|$)' libraries.txt | while IFS= read -r lib; do arduino-cli lib install "$lib"; done
+          fi
+          arduino-cli compile --fqbn "$fqbn" --warnings default .
+
   custom:
     needs: detect
     if: ${{ needs.detect.outputs.custom == 'true' }}
@@ -209,7 +253,7 @@ jobs:
 
   # Check exigido pelo ruleset: falha se qualquer build detectado falhar.
   build:
-    needs: [detect, node, maven, gradle, flutter, python, custom]
+    needs: [detect, node, maven, gradle, flutter, python, arduino, custom]
     if: ${{ always() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) }}
     runs-on: ubuntu-latest
     steps:
