@@ -42,4 +42,4 @@ Veja [CONTRIBUTING.md](CONTRIBUTING.md). Toda mudança entra por Pull Request.
 
 ---
 
-<sub>Projeto da comunidade [Jacobina.Tech](https://jacobina.tech). Para publicar na vitrine, preencha o [PORTFOLIO.md](PORTFOLIO.md).</sub>
+<sub>Projeto da comunidade [ChapadaTECH](https://www.chapadatech.com). Para publicar na vitrine, preencha o [PORTFOLIO.md](PORTFOLIO.md).</sub>
