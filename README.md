@@ -33,7 +33,7 @@ Como o projeto resolve o problema. Inclua prints ou um GIF em `docs/`.
 | --- | --- |
 | Nome Completo | ex.: Frontend |
 
-**Orientação:** Prof. Nome — curso de Análise e Desenvolvimento de Sistemas da AGES Jacobina.
+**Orientação:** Prof. Nome — curso de Análise e Desenvolvimento de Sistemas da Faculdade AGES | Jacobina.
 **Disciplina / período:** Nome da disciplina — 2026.1
 
 ## Contribuindo
